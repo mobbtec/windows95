@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GameServer95 Portal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Courier New',Courier,monospace;background:#000;color:#c0c0c0;overflow:hidden;height:100vh;width:100vw;user-select:none;}
+/* BOOT */
+#boot{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;justify-content:flex-start;padding:28px 38px;font-size:15px;line-height:1.7;}
+#boot-hdr{color:#fff;font-size:13px;margin-bottom:18px;}
+#boot-log .ln{display:block;}
+.cg{color:#00ff00;}.cy{color:#ffff00;}.cw{color:#ffffff;}.cd{color:#606060;}
+/* LOGIN */
+#login{position:fixed;inset:0;background:#008080;z-index:9998;display:none;flex-direction:column;justify-content:center;align-items:center;}
+.lbox{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:4px 4px 0 #000;width:340px;}
+.ltb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 7px;font-size:13px;font-weight:bold;display:flex;align-items:center;gap:5px;height:22px;}
+.lbody{padding:22px;text-align:center;}
+.lerr{background:#ffe0e0;border:1px solid #c00;color:#800;padding:5px 8px;font-size:12px;margin-bottom:10px;display:none;}
+/* DESKTOP */
+#desktop{position:fixed;inset:0;bottom:30px;background:#008080;display:none;}
+/* ICONS */
+.icon{position:absolute;display:flex;flex-direction:column;align-items:center;width:70px;padding:3px;cursor:pointer;color:#fff;text-align:center;text-shadow:1px 1px 2px #000;}
+.icon:hover .ico{outline:1px dotted #fff;}
+.icon.sel .ico{filter:brightness(.5) sepia(1) hue-rotate(200deg) saturate(5);}
+.icon.sel .ilbl{background:#000080;color:#fff;}
+.ico{font-size:28px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;margin-bottom:3px;}
+.ilbl{font-size:12px;padding:1px 2px;line-height:1.2;}
+/* WINDOWS */
+.win{position:absolute;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:4px 4px 0 #000;min-width:180px;min-height:80px;display:flex;flex-direction:column;}
+.win.mini{display:none!important;}
+.wtb{background:#808080;color:#c0c0c0;padding:2px 4px;display:flex;align-items:center;gap:4px;cursor:move;flex-shrink:0;height:22px;font-size:13px;font-weight:bold;}
+.win.act>.wtb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;}
+.wttl{flex:1;white-space:nowrap;overflow:hidden;font-size:13px;}
+.wbtns{display:flex;gap:2px;}
+.wc{width:16px;height:14px;background:#c0c0c0;border:1px solid;border-color:#fff #404040 #404040 #fff;display:flex;align-items:center;justify-content:center;font-size:9px;cursor:pointer;font-weight:bold;}
+.wc:active{border-color:#404040 #fff #fff #404040;}
+.wcnt{flex:1;overflow:auto;padding:8px;font-size:13px;}
+.rh{position:absolute;bottom:0;right:0;width:12px;height:12px;cursor:se-resize;background:linear-gradient(135deg,transparent 50%,#808080 50%);}
+/* TASKBAR */
+#taskbar{position:fixed;bottom:0;left:0;right:0;height:30px;background:#c0c0c0;border-top:2px solid #fff;display:flex;align-items:center;gap:2px;padding:0 2px;z-index:5000;}
+#startbtn{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:2px 10px;cursor:pointer;height:24px;font-family:'Courier New',monospace;font-size:13px;font-weight:bold;display:flex;align-items:center;gap:4px;}
+#startbtn.dn{border-color:#404040 #fff #fff #404040;}
+.tdiv{width:2px;background:#808080;height:20px;margin:0 2px;}
+.tbtn{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:2px 8px;cursor:pointer;height:24px;font-family:'Courier New',monospace;font-size:12px;max-width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:3px;}
+.tbtn.act{border-color:#404040 #fff #fff #404040;background:#b0b0b0;}
+#tray{margin-left:auto;border:1px solid;border-color:#808080 #fff #fff #808080;padding:2px 8px;height:24px;display:flex;align-items:center;gap:6px;font-size:13px;}
+/* START MENU */
+#smenu{position:fixed;bottom:30px;left:0;width:200px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:4px 4px 0 #000;display:none;z-index:6000;}
+.smhdr{background:linear-gradient(0deg,#000080,#808080);color:#fff;writing-mode:vertical-lr;transform:rotate(180deg);padding:8px 5px;font-size:20px;font-weight:bold;letter-spacing:3px;float:left;min-height:200px;}
+.smitems{margin-left:32px;padding:4px 0;}
+.smi{padding:5px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;}
+.smi:hover{background:#000080;color:#fff;}
+.smhr{border-top:1px solid #808080;margin:3px 6px;}
+/* ADS */
+.adpop{position:absolute;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:4px 4px 0 #000;z-index:4000;width:260px;animation:apin .2s ease-out;}
+@keyframes apin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.adtb{background:linear-gradient(90deg,#800,#c00);color:#ff0;padding:2px 4px;display:flex;align-items:center;font-size:12px;font-weight:bold;cursor:move;}
+.adbody{padding:10px;text-align:center;background:linear-gradient(135deg,#ff0,#f80);}
+.adh{font-size:20px;font-weight:bold;color:#c00;animation:blink .5s infinite;}
+.adt{font-size:13px;color:#00c;margin:5px 0;}
+.adbtn{background:#f00;color:#ff0;border:2px solid #800;padding:3px 12px;font-family:'Courier New',monospace;font-size:14px;cursor:pointer;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+/* UI */
+.wbtn{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:4px 14px;font-family:'Courier New',monospace;font-size:13px;cursor:pointer;min-width:60px;}
+.wbtn:active{border-color:#404040 #fff #fff #404040;}
+.discbtn{background:#5865F2;color:#fff;border-color:#4752c4 #2d3a9c #2d3a9c #4752c4;padding:10px 22px;font-size:15px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;}
+.discbtn:active{border-color:#2d3a9c #4752c4 #4752c4 #2d3a9c;}
+.fgrp{margin-bottom:8px;}
+.fgrp label{display:block;margin-bottom:2px;font-size:13px;}
+.wi{width:100%;background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;padding:3px 5px;font-family:'Courier New',monospace;font-size:13px;outline:none;}
+.wta{width:100%;background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;padding:3px 5px;font-family:'Courier New',monospace;font-size:13px;resize:vertical;min-height:50px;outline:none;}
+.wsel{width:100%;background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;padding:3px 5px;font-family:'Courier New',monospace;font-size:13px;outline:none;}
+.sb{display:inline-block;padding:1px 6px;font-size:12px;border:1px solid;}
+.sb-none{background:#c0c0c0;border-color:#808080;}
+.sb-pending{background:#ff0;border-color:#808000;color:#000;}
+.sb-approved{background:#008800;border-color:#006600;color:#fff;}
+.sb-denied{background:#c00;border-color:#800;color:#fff;}
+.elist{list-style:none;}
+.ei{display:flex;align-items:center;gap:8px;padding:4px 6px;cursor:pointer;font-size:13px;}
+.ei:hover{background:#000080;color:#fff;}
+.pbox{display:flex;gap:10px;background:#fff;border:2px inset #808080;padding:8px;margin-bottom:8px;}
+.pav{width:52px;height:52px;border:2px solid #808080;}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:4px;}
+.gi{border:2px solid #808080;cursor:pointer;background:#000;overflow:hidden;}
+.gi img{width:100%;height:65px;object-fit:cover;display:block;}
+.gcap{font-size:10px;padding:2px;background:#c0c0c0;text-align:center;}
+.rnet{background:#000080;display:flex;flex-direction:column;}
+.rbar{background:#c0c0c0;padding:3px;display:flex;gap:3px;align-items:center;border-bottom:2px solid #808080;}
+.rbar input{flex:1;background:#fff;border:2px inset #808080;padding:2px 4px;font-family:'Courier New',monospace;font-size:12px;}
+.rcnt{flex:1;background:#000080;color:#c0c0c0;padding:8px;font-size:13px;overflow-y:auto;min-height:200px;}
+.rtitle{color:#ff0;font-size:16px;border-bottom:1px solid #0ff;margin-bottom:6px;padding-bottom:2px;}
+.scrd{background:#000060;color:#fff;padding:6px;margin-bottom:4px;border:1px solid #404080;display:flex;align-items:center;gap:8px;}
+.live{background:#f00;color:#fff;padding:1px 4px;font-size:11px;animation:blink 1s infinite;}
+.offl{background:#404040;color:#c0c0c0;padding:1px 4px;font-size:11px;}
+.atabs{display:flex;border-bottom:2px solid #808080;margin-bottom:6px;flex-wrap:wrap;}
+.atab{padding:3px 10px;cursor:pointer;background:#c0c0c0;border:2px solid;border-bottom:none;border-color:#fff #808080 transparent #fff;margin-right:2px;font-size:12px;}
+.atab.act{background:#fff;font-weight:bold;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{background:#000080;color:#fff;padding:3px 6px;border:1px solid #808080;text-align:left;}
+.tbl td{padding:3px 6px;border:1px solid #808080;background:#fff;}
+.tbl tr:hover td{background:#e0e0ff;}
+.rulebox{background:#fff;border:2px inset #808080;padding:8px;font-size:13px;line-height:1.6;white-space:pre-wrap;}
+.notif{position:fixed;bottom:36px;right:6px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:6px 12px;z-index:9999;box-shadow:3px 3px 0 #000;font-size:13px;max-width:250px;transition:opacity .4s;}
+#bsod{position:fixed;inset:0;background:#000080;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:40px;}
+#bsod h1{font-size:18px;margin-bottom:14px;}
+::-webkit-scrollbar{width:16px;}
+::-webkit-scrollbar-track{background:#c0c0c0;}
+::-webkit-scrollbar-thumb{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;}
+</style>
+</head>
+<body>
+
+<div id="bsod">
+  <h1>A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01)</h1>
+  <p>* Press any key to restart your computer.</p>
+  <p style="margin-top:20px;animation:blink 1s infinite;">Press any key to continue _</p>
+</div>
+
+<div id="boot">
+  <div id="boot-hdr">PhoenixBIOS 4.0 Release 6.0 - Copyright (C) 1985-1995 Phoenix Technologies Ltd.<br>GameServer95 BIOS v1.0 | CPU: Intel Pentium 100MHz | RAM: 16384K OK</div>
+  <div id="boot-log"></div>
+</div>
+
+<div id="login">
+  <div class="lbox">
+    <div class="ltb">&#128421; GameServer95 &mdash; Prihlaseni</div>
+    <div class="lbody">
+      <div style="font-size:50px;margin-bottom:6px;">&#127918;</div>
+      <p style="font-size:17px;font-weight:bold;margin-bottom:4px;">GameServer95 Portal</p>
+      <p style="font-size:12px;color:#555;margin-bottom:14px;">Pro pristup se prihlaste pres Discord</p>
+      <div class="lerr" id="lerr"></div>
+      <hr style="border:1px solid #808080;margin-bottom:14px;">
+      <button class="wbtn discbtn" onclick="window.location.href='/auth/discord'">
+        <svg width="18" height="18" viewBox="0 0 127.14 96.36" fill="white"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
+        Prihlasit se pres Discord
+      </button>
+      <p style="font-size:11px;color:#888;margin-top:10px;">Prihlasenim souhlasites pravidly serveru</p>
+    </div>
+  </div>
+  <p style="color:#fff;margin-top:10px;font-size:12px;">GameServer95 Portal &copy; 1995&ndash;2025</p>
+</div>
+
+<div id="desktop" onclick="deselAll()"></div>
+
+<div id="taskbar" style="display:none;">
+  <button id="startbtn" onclick="toggleSM()">&#128421; <b>Start</b></button>
+  <div class="tdiv"></div>
+  <div id="tbwins"></div>
+  <div id="tray">&#128266; &#127760; <span id="clock">--:--</span></div>
+</div>
+
+<div id="smenu">
+  <div style="display:flex;min-height:220px;">
+    <div class="smhdr">GameServer95</div>
+    <div class="smitems" style="flex:1;">
+      <div class="smi" onclick="app('explorer')">&#128193; Pruzkumnik</div>
+      <div class="smi" onclick="app('net')">&#127760; 90s Net</div>
+      <div class="smi" onclick="app('whitelist')">&#128203; Whitelist</div>
+      <div class="smi" onclick="app('settings')">&#9881; Nastaveni</div>
+      <div class="smhr"></div>
+      <div class="smi" id="sm-adm" style="display:none;" onclick="app('admin')">&#128274; Admin Panel</div>
+      <div class="smhr"></div>
+      <div class="smi" onclick="doBSOD()">&#128128; Vypnout</div>
+      <div class="smi" onclick="doLogout()">&#128682; Odhlasit</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var U=null,WINS={},Z=100,WC=0,ADS_OPEN={};
+
+/* AUDIO */
+function beep(t){try{var c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);if(t==='click'){o.frequency.value=800;g.gain.value=.04;o.start();setTimeout(function(){o.stop();},60);}if(t==='open'){o.frequency.value=600;g.gain.value=.07;o.start();o.frequency.exponentialRampToValueAtTime(1200,c.currentTime+.12);setTimeout(function(){o.stop();},130);}if(t==='close'){o.frequency.value=500;g.gain.value=.07;o.start();o.frequency.exponentialRampToValueAtTime(200,c.currentTime+.12);setTimeout(function(){o.stop();},130);}if(t==='err'){[400,300,200].forEach(function(f,i){var o2=c.createOscillator(),g2=c.createGain();o2.connect(g2);g2.connect(c.destination);o2.frequency.value=f;g2.gain.value=.08;o2.start(c.currentTime+i*.1);o2.stop(c.currentTime+i*.1+.08);});}if(t==='start'){[523,659,784,1047].forEach(function(f,i){var o2=c.createOscillator(),g2=c.createGain();o2.connect(g2);g2.connect(c.destination);o2.frequency.value=f;g2.gain.value=.1;o2.start(c.currentTime+i*.15);o2.stop(c.currentTime+i*.15+.13);});}setTimeout(function(){c.close();},2000);}catch(e){}}
+
+/* BOOT */
+var BL=[[0,'Starting GameServer95...','cw'],[90,'Loading HIMEM.SYS...','cd'],[170,'Loading EMM386.EXE... OK','cg'],[250,'SMARTDRV.EXE 2048/1024','cd'],[340,'Windows 95 [Version 4.00.950]','cw'],[430,'Copyright Microsoft Corp 1981-1995.','cd'],[510,'','cd'],[520,'Initializing device drivers...','cw'],[600,'  [OK] Network adapter','cg'],[670,'  [OK] Sound Blaster 16','cg'],[740,'  [OK] Discord OAuth2 ready','cg'],[810,'  [OK] MySQL database','cg'],[880,'  [OK] Game server modules','cg'],[980,'Loading desktop...','cy'],[1100,'Starting Windows 95...','cw']];
+function runBoot(){
+  var log=document.getElementById('boot-log');
+  BL.forEach(function(l){setTimeout(function(){var s=document.createElement('span');s.className='ln '+(l[2]||'');s.textContent=l[1];log.appendChild(s);},l[0]);});
+  setTimeout(function(){
+    document.getElementById('boot').style.display='none';
+    document.getElementById('login').style.display='flex';
+    var p=new URLSearchParams(location.search);
+    if(p.get('err')){var el=document.getElementById('lerr');el.textContent=p.get('err')==='denied'?'Prihlaseni zruseno.':'Chyba prihlaseni, zkuste znovu.';el.style.display='block';history.replaceState({},'','/');}
+  },1600);
+}
+
+/* SESSION CHECK — spustí se při načtení, pokud je session přeskočí boot */
+function checkSession(){
+  fetch('/auth/me').then(function(r){return r.json();}).then(function(d){
+    if(d.user){U=d.user;document.getElementById('boot').style.display='none';showDesktop();}
+    else{runBoot();}
+  }).catch(function(){runBoot();});
+}
+
+/* LOGOUT */
+function doLogout(){fetch('/auth/logout',{method:'POST'}).then(function(){location.reload();});}
+
+/* DESKTOP */
+var BASE_ICONS=[{id:'explorer',lbl:'Pruzkumnik',ico:'&#128193;',x:20,y:20},{id:'net',lbl:'90s Net',ico:'&#127760;',x:20,y:110},{id:'whitelist',lbl:'Whitelist',ico:'&#128203;',x:20,y:200},{id:'settings',lbl:'Nastaveni',ico:'&#9881;',x:20,y:290},{id:'trash',lbl:'Kos',ico:'&#128465;',x:20,y:380},{id:'notepad',lbl:'Pravidla',ico:'&#128221;',x:100,y:20},{id:'gallery',lbl:'Galerie',ico:'&#128444;',x:100,y:110}];
+function showDesktop(){
+  document.getElementById('desktop').style.display='block';
+  document.getElementById('taskbar').style.display='flex';
+  if(U&&U.role==='admin')document.getElementById('sm-adm').style.display='flex';
+  buildIcons();startClock();
+  setTimeout(function(){beep('start');notify('Vitejte, '+U.global_name+'!');},400);
+  setTimeout(showAd,7000);
+  setInterval(function(){if(Math.random()>.55)showAd();},40000);
+}
+function buildIcons(){
+  var d=document.getElementById('desktop');d.innerHTML='';
+  var icons=BASE_ICONS.slice();
+  if(U&&U.role==='admin')icons.push({id:'admin',lbl:'Admin Panel',ico:'&#128274;',x:100,y:200});
+  icons.forEach(function(ic){
+    var el=document.createElement('div');el.className='icon';el.style.left=ic.x+'px';el.style.top=ic.y+'px';
+    el.innerHTML='<div class="ico">'+ic.ico+'</div><div class="ilbl">'+ic.lbl+'</div>';
+    el.addEventListener('click',function(e){e.stopPropagation();selIcon(el);});
+    el.addEventListener('dblclick',function(e){e.stopPropagation();app(ic.id);});
+    d.appendChild(el);
+  });
+}
+function selIcon(el){document.querySelectorAll('.icon').forEach(function(i){i.classList.remove('sel');});el.classList.add('sel');beep('click');}
+function deselAll(){document.querySelectorAll('.icon').forEach(function(i){i.classList.remove('sel');});closeSM();}
+
+/* WINDOW MANAGER */
+function mkWin(id,title,ico,w,h,html,nr){
+  beep('open');
+  if(WINS[id]){focusW(id);unMini(id);return;}
+  var win=document.createElement('div');win.className='win act';win.id='w-'+id;
+  win.style.width=w+'px';win.style.height=h+'px';win.style.left=(70+WC*24)+'px';win.style.top=(40+WC*24)+'px';win.style.zIndex=++Z;WC=(WC+1)%8;
+  win.innerHTML='<div class="wtb" id="wtb-'+id+'"><span>'+ico+'</span><span class="wttl">'+title+'</span><div class="wbtns"><div class="wc" onclick="miniW(\''+id+'\')">_</div><div class="wc" onclick="maxW(\''+id+'\')">&#9633;</div><div class="wc" style="font-weight:bold" onclick="closeW(\''+id+'\')">X</div></div></div><div class="wcnt" id="wc-'+id+'">'+html+'</div>'+(nr?'':'<div class="rh" id="rh-'+id+'"></div>');
+  document.getElementById('desktop').appendChild(win);
+  WINS[id]={id:id,title:title,ico:ico};
+  drag(win,document.getElementById('wtb-'+id));
+  if(!nr)resz(win,document.getElementById('rh-'+id));
+  win.addEventListener('mousedown',function(){focusW(id);});
+  focusW(id);addTB(id,title,ico);
+}
+function focusW(id){document.querySelectorAll('.win').forEach(function(w){w.classList.remove('act');});var w=document.getElementById('w-'+id);if(w){w.classList.add('act');w.style.zIndex=++Z;}document.querySelectorAll('.tbtn').forEach(function(b){b.classList.remove('act');});var b=document.getElementById('tb2-'+id);if(b)b.classList.add('act');}
+function closeW(id){beep('close');var w=document.getElementById('w-'+id);if(w)w.remove();delete WINS[id];var b=document.getElementById('tb2-'+id);if(b)b.remove();}
+function miniW(id){beep('click');var w=document.getElementById('w-'+id);if(w)w.classList.add('mini');var b=document.getElementById('tb2-'+id);if(b)b.classList.remove('act');}
+function unMini(id){var w=document.getElementById('w-'+id);if(w)w.classList.remove('mini');focusW(id);}
+function maxW(id){var w=document.getElementById('w-'+id);if(!w)return;if(w.dataset.mx){w.style.left=w.dataset.ox;w.style.top=w.dataset.oy;w.style.width=w.dataset.ow;w.style.height=w.dataset.oh;delete w.dataset.mx;}else{w.dataset.ox=w.style.left;w.dataset.oy=w.style.top;w.dataset.ow=w.style.width;w.dataset.oh=w.style.height;w.style.left='0';w.style.top='0';w.style.width='100%';w.style.height=(innerHeight-30)+'px';w.dataset.mx='1';}}
+function addTB(id,title,ico){var b=document.createElement('div');b.className='tbtn act';b.id='tb2-'+id;b.innerHTML=ico+' '+title.substring(0,14);b.onclick=function(){var w=document.getElementById('w-'+id);if(!w)return;if(w.classList.contains('mini')){unMini(id);}else if(w.classList.contains('act')){miniW(id);}else{focusW(id);}};document.getElementById('tbwins').appendChild(b);}
+function drag(win,h){var dx,dy,on=false;h.addEventListener('mousedown',function(e){if(e.target.classList.contains('wc'))return;on=true;dx=e.clientX-win.offsetLeft;dy=e.clientY-win.offsetTop;focusW(win.id.replace('w-',''));e.preventDefault();});document.addEventListener('mousemove',function(e){if(!on)return;win.style.left=Math.max(0,Math.min(e.clientX-dx,innerWidth-win.offsetWidth))+'px';win.style.top=Math.max(0,Math.min(e.clientY-dy,innerHeight-32))+'px';});document.addEventListener('mouseup',function(){on=false;});}
+function resz(win,h){var rx,ry,rw,rh,on=false;h.addEventListener('mousedown',function(e){on=true;rx=e.clientX;ry=e.clientY;rw=win.offsetWidth;rh=win.offsetHeight;e.preventDefault();e.stopPropagation();});document.addEventListener('mousemove',function(e){if(!on)return;win.style.width=Math.max(180,rw+(e.clientX-rx))+'px';win.style.height=Math.max(80,rh+(e.clientY-ry))+'px';});document.addEventListener('mouseup',function(){on=false;});}
+
+/* APPS */
+function app(id){closeSM();beep('click');var m={explorer:openExp,net:openNet,whitelist:openWL,settings:openSet,admin:openAdm,notepad:openRules,gallery:openGal,trash:function(){mkWin('trash','Kos','&#128465;',240,150,'<div style="text-align:center;padding:16px;"><div style="font-size:48px;">&#128465;</div><p style="margin-top:8px;">Kos je prazdny</p></div>',true);}};if(m[id])m[id]();else notify('Neznama aplikace');}
+
+function openExp(){mkWin('exp','Pruzkumnik','&#128193;',290,260,'<div style="background:#fff;border:2px inset #808080;padding:5px;margin-bottom:6px;"><b>Tento pocitac</b></div><ul class="elist"><li class="ei" ondblclick="openSrvInfo()"><span>&#128193;</span> Server Info</li><li class="ei" ondblclick="openRules()"><span>&#128193;</span> Pravidla</li><li class="ei" ondblclick="openGal()"><span>&#128193;</span> Galerie</li><li class="ei" ondblclick="openWL()"><span>&#128203;</span> Whitelist</li><li class="ei" ondblclick="openNet()"><span>&#127760;</span> 90s Net</li></ul><div style="border-top:1px solid #808080;margin-top:4px;padding-top:3px;font-size:11px;color:#808080;">5 objektu</div>');}
+function openSrvInfo(){mkWin('srv','Server Info','&#128196;',360,280,'<div style="background:#000080;color:#0f0;padding:10px;border:2px inset #808080;margin-bottom:8px;"><div style="font-size:18px;color:#ff0;margin-bottom:6px;">&#9889; GameServer95 RP</div><div style="display:flex;justify-content:space-between;padding:2px 0;"><span style="color:#c0c0c0;">IP:</span><span>play.gameserver95.cz</span></div><div style="display:flex;justify-content:space-between;padding:2px 0;"><span style="color:#c0c0c0;">Port:</span><span>25565</span></div><div style="display:flex;justify-content:space-between;padding:2px 0;"><span style="color:#c0c0c0;">Verze:</span><span>1.20.x</span></div><div style="display:flex;justify-content:space-between;padding:2px 0;"><span style="color:#c0c0c0;">Typ:</span><span>Roleplay</span></div></div><p style="font-size:12px;line-height:1.6;">Vitejte na GameServer95 RP serveru!</p>');}
+
+function openRules(){fetch('/api/settings').then(function(r){return r.json();}).then(function(d){var rules=(d.settings&&d.settings.server_rules)||'Pravidla nebyla nastavena.';var isAdm=U&&U.role==='admin';mkWin('rules','Pravidla','&#128221;',430,360,(isAdm?'<div style="margin-bottom:6px;"><button class="wbtn" onclick="editRules()">Upravit</button></div>':'')+'<div class="rulebox" id="rdisp">'+rules.replace(/\n/g,'<br>')+'</div>');});}
+function editRules(){fetch('/api/settings').then(function(r){return r.json();}).then(function(d){var rules=(d.settings&&d.settings.server_rules)||'';mkWin('redit','Upravit pravidla','&#9998;',430,380,'<textarea class="wta" id="re-ta" style="height:270px;">'+rules+'</textarea><div style="margin-top:6px;display:flex;gap:5px;"><button class="wbtn" onclick="saveRules()">Ulozit</button><button class="wbtn" onclick="closeW(\'redit\')">Zrusit</button></div>');});}
+function saveRules(){var ta=document.getElementById('re-ta');if(!ta)return;fetch('/api/settings').then(function(r){return r.json();}).then(function(d){var s=d.settings||{};s.server_rules=ta.value;return fetch('/api/admin/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});}).then(function(){closeW('redit');closeW('rules');openRules();notify('Pravidla ulozena');});}
+
+function openGal(){fetch('/api/gallery').then(function(r){return r.json();}).then(function(d){var imgs=d.images||[];var isAdm=U&&U.role==='admin';var items=imgs.map(function(img){return '<div class="gi" onclick="viewImg(\''+img.image_url+'\',\''+img.description+'\')">'+'<img src="'+img.image_url+'" loading="lazy" onerror="this.style.display=\'none\'">'+'<div class="gcap">'+(img.description||'—')+'</div>'+(isAdm?'<div style="font-size:10px;background:#c00;color:#fff;cursor:pointer;padding:1px;text-align:center;" onclick="event.stopPropagation();delImg('+img.id+')">Smazat</div>':'')+'</div>';}).join('');mkWin('gal','Galerie','&#128444;',460,360,'<div style="margin-bottom:6px;">'+(isAdm?'<button class="wbtn" onclick="galUpload()">Nahrat</button> ':'')+'<span style="font-size:11px;">'+imgs.length+' obrazku</span></div><div class="ggrid">'+items+'</div>');});}
+function viewImg(url,desc){mkWin('imgv','Obrazek','&#128444;',380,340,'<div style="text-align:center;"><img src="'+url+'" style="max-width:100%;border:2px solid #808080;"><p style="margin-top:5px;font-size:12px;">'+(desc||'')+'</p></div>');}
+function galUpload(){mkWin('galup','Nahrat obrazek','&#128228;',290,185,'<div class="fgrp"><label>URL obrazku:</label><input class="wi" id="gu-url" placeholder="https://..."></div><div class="fgrp"><label>Popis:</label><input class="wi" id="gu-desc"></div><button class="wbtn" onclick="submitImg()">Nahrat</button>');}
+function submitImg(){var url=document.getElementById('gu-url').value,desc=document.getElementById('gu-desc').value;if(!url){beep('err');return;}fetch('/api/gallery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image_url:url,description:desc})}).then(function(){closeW('galup');closeW('gal');openGal();notify('Obrazek nahran!');});}
+function delImg(id){fetch('/api/gallery/'+id,{method:'DELETE'}).then(function(){closeW('gal');openGal();});}
+
+function openSet(){if(!U)return;var sm={none:'sb-none',pending:'sb-pending',approved:'sb-approved',denied:'sb-denied'};var sl={none:'Nepodano',pending:'Ceka na schvaleni',approved:'Schvaleno',denied:'Zamitnuto'};mkWin('settings','Nastaveni','&#9881;',360,390,'<div class="pbox"><img class="pav" src="'+U.avatar+'" onerror="this.src=\'\';"><div><p style="font-weight:bold;">'+U.global_name+'</p><p style="font-size:11px;color:#555;">'+U.username+'</p><p style="font-size:11px;color:#555;">Discord ID: '+U.discord_id+'</p><p style="font-size:11px;color:#555;">Role: '+(U.role==='admin'?'Admin':'Hrac')+'</p></div></div><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><tr><td style="padding:3px 5px;border:1px solid #808080;background:#c0c0c0;"><b>Whitelist:</b></td><td style="padding:3px 5px;border:1px solid #808080;background:#fff;"><span class="sb '+(sm[U.whitelist_status]||'sb-none')+'">'+(sl[U.whitelist_status]||'—')+'</span></td></tr><tr><td style="padding:3px 5px;border:1px solid #808080;background:#c0c0c0;"><b>Registrace:</b></td><td style="padding:3px 5px;border:1px solid #808080;background:#fff;">'+new Date(U.created_at).toLocaleDateString('cs')+'</td></tr><tr><td style="padding:3px 5px;border:1px solid #808080;background:#c0c0c0;"><b>Posledni login:</b></td><td style="padding:3px 5px;border:1px solid #808080;background:#fff;">'+new Date(U.last_login).toLocaleString('cs')+'</td></tr></table><div style="display:flex;gap:6px;flex-wrap:wrap;">'+(U.role==='admin'?'<button class="wbtn" onclick="app(\'admin\')">Admin Panel</button>':'')+'<button class="wbtn" onclick="doLogout()">Odhlasit</button></div>');}
+
+function openWL(){fetch('/api/whitelist/my').then(function(r){return r.json();}).then(function(d){var f=d.form;var sm={pending:'sb-pending',approved:'sb-approved'};var sl={pending:'Ceka na schvaleni',approved:'Schvaleno!'};if(f&&f.status!=='denied'){mkWin('wl','Whitelist','&#128203;',400,270,'<div style="text-align:center;padding:16px;"><div style="font-size:44px;">'+(f.status==='approved'?'&#9989;':'&#8987;')+'</div><p style="font-size:17px;margin-top:8px;font-weight:bold;">Zadost: <span class="sb '+(sm[f.status]||'')+'">'+(sl[f.status]||'')+'</span></p><p style="font-size:13px;margin-top:8px;">Postava: <b>'+f.character_name+'</b>, '+f.character_age+' let</p>'+(f.admin_note?'<div style="background:#fff;border:2px inset #808080;padding:7px;margin-top:10px;text-align:left;font-size:12px;"><b>Poznamka admina:</b><br>'+f.admin_note+'</div>':'')+'</div>',true);return;}mkWin('wl','Whitelist Formular','&#128203;',430,480,'<p style="margin-bottom:8px;font-weight:bold;">Whitelist formular &mdash; vyplnte vse</p><div class="fgrp"><label>Jmeno postavy: *</label><input class="wi" id="wl-cn" placeholder="Jan Novak"></div><div class="fgrp"><label>Vek postavy: *</label><input class="wi" id="wl-ca" type="number" min="18" max="80" placeholder="25"></div><div class="fgrp"><label>Pribeh postavy: * (min 30 znaku)</label><textarea class="wta" id="wl-st" style="height:80px;" placeholder="Napiste pribeh..."></textarea></div><div class="fgrp"><label>Zkusenosti s RP:</label><textarea class="wta" id="wl-ex" placeholder="Zkusenosti..."></textarea></div><div class="fgrp"><label>Proc chcete hrat na serveru:</label><textarea class="wta" id="wl-re" placeholder="Motivace..."></textarea></div><div class="fgrp"><label>Pocet hodin na RP serverech:</label><input class="wi" id="wl-hr" type="number" min="0" placeholder="0"></div><div style="display:flex;gap:6px;margin-top:8px;"><button class="wbtn" onclick="submitWL()">Odeslat zadost</button><button class="wbtn" onclick="closeW(\'wl\')">Zrusit</button></div>');});}
+function submitWL(){var cn=document.getElementById('wl-cn').value.trim(),ca=document.getElementById('wl-ca').value,st=document.getElementById('wl-st').value.trim();if(!cn||!ca||!st||st.length<30){beep('err');notify('Vyplnte povinna pole (pribeh min 30 znaku)');return;}fetch('/api/whitelist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({character_name:cn,character_age:+ca,story:st,rp_experience:document.getElementById('wl-ex').value,reason:document.getElementById('wl-re').value,rp_hours:+(document.getElementById('wl-hr').value)||0})}).then(function(r){return r.json();}).then(function(d){if(d.error){beep('err');notify(d.error);return;}U.whitelist_status='pending';closeW('wl');beep('open');notify('Zadost odeslana! Ceka na schvaleni.');});}
+
+function openNet(){Promise.all([fetch('/api/streams').then(function(r){return r.json();}),fetch('/api/settings').then(function(r){return r.json();})]).then(function(res){var streams=res[0].streams||[],settings=res[1].settings||{};var sh=streams.length?streams.map(function(s){var live=Math.random()>.5;var ico={twitch:'&#128995;',youtube:'&#128308;',kick:'&#128992;'}[s.platform]||'&#128250;';return '<div class="scrd"><span style="font-size:20px;">'+ico+'</span><div style="flex:1;"><div style="font-size:15px;font-weight:bold;">'+s.name+'</div><div><span class="'+(live?'live':'offl')+'">'+(live?'LIVE':'OFFLINE')+'</span> <span style="font-size:11px;">'+s.platform.toUpperCase()+' &mdash; '+s.channel+'</span></div></div></div>';}).join(''):'<p style="color:#808080;">Zadne streamy.</p>';mkWin('net','90s Net','&#127760;',550,430,'<div class="rnet"><div class="rbar"><button class="wbtn" style="font-size:11px;padding:2px 8px;">&#9664;</button><button class="wbtn" style="font-size:11px;padding:2px 8px;">&#9654;</button><button class="wbtn" style="font-size:11px;padding:2px 8px;">&#127968;</button><input value="http://gameserver95.cz/" readonly><button class="wbtn" style="font-size:11px;padding:2px 8px;">Nacist</button></div><div class="rcnt"><div style="text-align:center;margin-bottom:10px;"><div style="font-size:24px;color:#ff0;text-shadow:2px 2px #f00;">&#9733; GameServer95 &#9733;</div><div style="color:#0ff;font-size:13px;">Vas herni portal na internetu!</div><div style="border:1px solid #0f0;margin:5px 40px;"></div></div><div class="rtitle">&#128225; LIVE STREAMY</div>'+sh+'<div class="rtitle" style="margin-top:10px;">&#128187; SERVER STATUS</div><div style="background:#001100;padding:8px;border:1px solid #0f0;color:#0f0;font-size:13px;" id="sstatus">Nacitam...</div><div class="rtitle" style="margin-top:10px;">&#128279; SOCIALNI SITE</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div style="background:#5865F2;color:#fff;padding:6px;cursor:pointer;" onclick="window.open(\''+settings.discord_url+'\',\'_blank\')">&#128172; Discord</div><div style="background:#f00;color:#fff;padding:6px;cursor:pointer;" onclick="window.open(\''+settings.youtube_url+'\',\'_blank\')">&#128250; YouTube</div><div style="background:#000;color:#fff;padding:6px;cursor:pointer;" onclick="window.open(\''+settings.tiktok_url+'\',\'_blank\')">&#127925; TikTok</div><div style="background:#1da1f2;color:#fff;padding:6px;">&#127760; Dalsi site</div></div><div style="margin-top:10px;text-align:center;font-size:10px;color:#404040;">Best viewed in Internet Explorer 4.0 at 800x600</div></div></div>');if(settings.server_status_url){fetch(settings.server_status_url).then(function(r){return r.json();}).then(function(sd){var el=document.getElementById('sstatus');if(el)el.innerHTML=sd.online?'&#9679; ONLINE &nbsp;|&nbsp; Hraci: '+sd.players.online+'/'+sd.players.max:'&#9675; OFFLINE';}).catch(function(){var el=document.getElementById('sstatus');if(el)el.textContent='Nelze nacist.';});}else{var el=document.getElementById('sstatus');if(el)el.textContent='URL serveru neni nastavena.';}});}
+
+/* ADMIN */
+function openAdm(){if(!U||U.role!=='admin'){beep('err');notify('Pristup odepren!');return;}mkWin('adm','Admin Panel','&#128274;',600,460,'<div class="atabs" id="admtabs"><div class="atab act" onclick="aTab(0,\'wl\')">Whitelist</div><div class="atab" onclick="aTab(1,\'ads\')">Reklamy</div><div class="atab" onclick="aTab(2,\'str\')">Streamy</div><div class="atab" onclick="aTab(3,\'usr\')">Uzivatele</div><div class="atab" onclick="aTab(4,\'set\')">Nastaveni</div></div><div id="admcnt"></div>');loadAT('wl');}
+function aTab(i,t){document.querySelectorAll('#admtabs .atab').forEach(function(b,j){b.classList.toggle('act',i===j);});loadAT(t);}
+function loadAT(t){
+  var c=document.getElementById('admcnt');if(!c)return;
+  if(t==='wl'){fetch('/api/admin/whitelist').then(function(r){return r.json();}).then(function(d){var rows=(d.forms||[]).map(function(f){var sm={pending:'sb-pending',approved:'sb-approved',denied:'sb-denied'};var sl={pending:'Ceka',approved:'OK',denied:'X'};return '<tr><td><img src="'+f.avatar+'" style="width:22px;height:22px;border:1px solid #808080;" onerror="this.style.display=\'none\'"></td><td>'+f.username+'</td><td>'+f.character_name+', '+f.character_age+'</td><td>'+f.rp_hours+'h</td><td><span class="sb '+(sm[f.status]||'')+'">'+(sl[f.status]||'')+'</span></td><td><button class="wbtn" style="font-size:10px;padding:2px 5px;" onclick="wlDet('+f.id+')">Detail</button> <button class="wbtn" style="font-size:10px;padding:2px 5px;" onclick="wlAct('+f.id+',\'approve\')">&#9989;</button> <button class="wbtn" style="font-size:10px;padding:2px 5px;" onclick="wlAct('+f.id+',\'deny\')">&#10060;</button></td></tr>';}).join('');c.innerHTML='<p style="margin-bottom:5px;font-size:12px;"><b>Zadosti: '+(d.forms||[]).length+'</b></p><div style="overflow:auto;max-height:340px;"><table class="tbl"><thead><tr><th>Av</th><th>Hrac</th><th>Postava</th><th>Hod</th><th>Stav</th><th>Akce</th></tr></thead><tbody>'+rows+'</tbody></table></div>';});}
+  else if(t==='ads'){fetch('/api/admin/ads').then(function(r){return r.json();}).then(function(d){var rows=(d.ads||[]).map(function(a){return '<tr><td>'+a.title+'</td><td>'+(a.active?'ANO':'NE')+'</td><td><button class="wbtn" style="font-size:10px;padding:2px 5px;" onclick="togAd('+a.id+','+(a.active?0:1)+')">'+(a.active?'Vypnout':'Zapnout')+'</button> <button class="wbtn" style="font-size:10px;padding:2px 5px;" onclick="delAd('+a.id+')">Smazat</button></td></tr>';}).join('');c.innerHTML='<div style="margin-bottom:5px;"><button class="wbtn" onclick="newAdDlg()">Pridat reklamu</button></div><table class="tbl"><thead><tr><th>Titulek</th><th>Aktivni</th><th>Akce</th></tr></thead><tbody>'+rows+'</tbody></table>';});}
+  else if(t==='str'){fetch('/api/streams').then(function(r){return r.json();}).then(function(d){var rows=(d.streams||[]).map(function(s){return '<tr><td>'+s.name+'</td><td>'+s.platform+'</td><td>'+s.channel+'</td><td><button class="wbtn" style="font-size:10px;padding:2px 5px;" onclick="delStr('+s.id+')">Smazat</button></td></tr>';}).join('');c.innerHTML='<div style="margin-bottom:5px;"><button class="wbtn" onclick="newStrDlg()">Pridat stream</button></div><table class="tbl"><thead><tr><th>Nazev</th><th>Platform</th><th>Kanal</th><th>Akce</th></tr></thead><tbody>'+rows+'</tbody></table>';});}
+  else if(t==='usr'){fetch('/api/admin/users').then(function(r){return r.json();}).then(function(d){var rows=(d.users||[]).map(function(u){var sm={none:'sb-none',pending:'sb-pending',approved:'sb-approved',denied:'sb-denied'};return '<tr><td><img src="'+u.avatar+'" style="width:22px;height:22px;border:1px solid #808080;" onerror="this.style.display=\'none\'"></td><td>'+u.username+'</td><td><span class="sb '+(u.role==='admin'?'sb-approved':'sb-none')+'">'+u.role+'</span></td><td><span class="sb '+(sm[u.whitelist_status]||'sb-none')+'">'+u.whitelist_status+'</span></td><td><button class="wbtn" style="font-size:10px;padding:2px 5px;" onclick="togRole('+u.id+',\''+(u.role==='admin'?'user':'admin')+'\')">'+(u.role==='admin'?'-> User':'-> Admin')+'</button></td></tr>';}).join('');c.innerHTML='<div style="overflow:auto;max-height:360px;"><table class="tbl"><thead><tr><th>Av</th><th>Uzivatel</th><th>Role</th><th>WL</th><th>Akce</th></tr></thead><tbody>'+rows+'</tbody></table></div>';});}
+  else if(t==='set'){fetch('/api/settings').then(function(r){return r.json();}).then(function(d){var s=d.settings||{};c.innerHTML='<div class="fgrp"><label>Server Status URL:</label><input class="wi" id="as-su" value="'+(s.server_status_url||'')+'"></div><div class="fgrp"><label>Discord URL:</label><input class="wi" id="as-dc" value="'+(s.discord_url||'')+'"></div><div class="fgrp"><label>YouTube URL:</label><input class="wi" id="as-yt" value="'+(s.youtube_url||'')+'"></div><div class="fgrp"><label>TikTok URL:</label><input class="wi" id="as-tt" value="'+(s.tiktok_url||'')+'"></div><button class="wbtn" onclick="saveSets()">Ulozit</button>';});}
+}
+function wlDet(id){fetch('/api/admin/whitelist').then(function(r){return r.json();}).then(function(d){var f=(d.forms||[]).find(function(x){return x.id===id;});if(!f)return;mkWin('wld','Detail zadosti','&#128203;',450,440,'<p><b>Postava:</b> '+f.character_name+', vek '+f.character_age+'</p><p><b>Discord:</b> '+f.username+' ('+f.discord_id+')</p><p style="margin-top:5px;"><b>Pribeh:</b></p><div class="rulebox" style="height:80px;margin-bottom:5px;font-size:12px;">'+f.story+'</div><p><b>Zkusenosti:</b> '+(f.rp_experience||'—')+'</p><p><b>Motivace:</b> '+(f.reason||'—')+'</p><p><b>RP hodin:</b> '+f.rp_hours+'</p><div class="fgrp" style="margin-top:8px;"><label>Poznamka admina:</label><input class="wi" id="wld-n" value="'+(f.admin_note||'')+'"></div><div style="display:flex;gap:5px;"><button class="wbtn" onclick="wlAct('+f.id+',\'approve\',document.getElementById(\'wld-n\').value);closeW(\'wld\')">Schvalit</button><button class="wbtn" onclick="wlAct('+f.id+',\'deny\',document.getElementById(\'wld-n\').value);closeW(\'wld\')">Zamítnout</button></div>');});}
+function wlAct(id,action,note){fetch('/api/admin/whitelist/'+id+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:note||''})}).then(function(){loadAT('wl');notify(action==='approve'?'Schvaleno!':'Zamitnuto.');});}
+function togAd(id,active){fetch('/api/admin/ads').then(function(r){return r.json();}).then(function(d){var a=(d.ads||[]).find(function(x){return x.id===id;});if(!a)return;fetch('/api/admin/ads/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:a.title,body_text:a.body_text,active:active})}).then(function(){loadAT('ads');});});}
+function delAd(id){fetch('/api/admin/ads/'+id,{method:'DELETE'}).then(function(){loadAT('ads');});}
+function delStr(id){fetch('/api/admin/streams/'+id,{method:'DELETE'}).then(function(){loadAT('str');});}
+function togRole(id,role){fetch('/api/admin/users/'+id+'/role',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:role})}).then(function(){loadAT('usr');notify('Role zmenena.');});}
+function newAdDlg(){mkWin('newad','Nova reklama','&#128226;',290,220,'<div class="fgrp"><label>Titulek:</label><input class="wi" id="na-t" placeholder="YOU WON A PRIZE!"></div><div class="fgrp"><label>Text:</label><textarea class="wta" id="na-b"></textarea></div><button class="wbtn" onclick="saveAd()">Ulozit</button>');}
+function saveAd(){var t=document.getElementById('na-t').value,b=document.getElementById('na-b').value;if(!t||!b){beep('err');return;}fetch('/api/admin/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t,body_text:b})}).then(function(){closeW('newad');loadAT('ads');notify('Pridano.');});}
+function newStrDlg(){mkWin('nstr','Novy stream','&#128225;',290,220,'<div class="fgrp"><label>Nazev:</label><input class="wi" id="ns-n"></div><div class="fgrp"><label>Platforma:</label><select class="wsel" id="ns-p"><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="kick">Kick</option></select></div><div class="fgrp"><label>Kanal:</label><input class="wi" id="ns-c"></div><button class="wbtn" onclick="saveStr()">Ulozit</button>');}
+function saveStr(){var n=document.getElementById('ns-n').value,p=document.getElementById('ns-p').value,ch=document.getElementById('ns-c').value;if(!n||!ch){beep('err');return;}fetch('/api/admin/streams',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,platform:p,channel:ch})}).then(function(){closeW('nstr');loadAT('str');notify('Pridano.');});}
+function saveSets(){fetch('/api/settings').then(function(r){return r.json();}).then(function(d){var s=d.settings||{};s.server_status_url=document.getElementById('as-su').value;s.discord_url=document.getElementById('as-dc').value;s.youtube_url=document.getElementById('as-yt').value;s.tiktok_url=document.getElementById('as-tt').value;return fetch('/api/admin/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});}).then(function(){notify('Nastaveni ulozeno.');});}
+
+/* ADS */
+function showAd(){if(Object.keys(ADS_OPEN).length>=3)return;fetch('/api/ads').then(function(r){return r.json();}).then(function(d){var ads=d.ads||[];if(!ads.length)return;var ad=ads[Math.floor(Math.random()*ads.length)];var id='ad'+Date.now();ADS_OPEN[id]=true;var div=document.createElement('div');div.className='adpop';div.id=id;div.style.left=(80+Math.random()*(innerWidth-340))+'px';div.style.top=(40+Math.random()*(innerHeight-210))+'px';div.style.zIndex=++Z;div.innerHTML='<div class="adtb"><span style="flex:1;">! '+ad.title+'</span><div class="wc" onclick="closeAd(\''+id+'\')">X</div></div><div class="adbody"><div class="adh">'+ad.title+'</div><div class="adt">'+ad.body_text+'</div><button class="adbtn" onclick="closeAd(\''+id+'\')">KLIKNI ZDE!</button></div>';document.getElementById('desktop').appendChild(div);drag(div,div.querySelector('.adtb'));beep('err');});}
+function closeAd(id){var el=document.getElementById(id);if(el){el.style.opacity='0';el.style.transition='opacity .2s';setTimeout(function(){el.remove();delete ADS_OPEN[id];},200);}}
+
+/* MENU + CLOCK */
+function toggleSM(){var sm=document.getElementById('smenu'),btn=document.getElementById('startbtn'),open=sm.style.display==='block';sm.style.display=open?'none':'block';btn.classList.toggle('dn',!open);if(!open)beep('click');}
+function closeSM(){document.getElementById('smenu').style.display='none';document.getElementById('startbtn').classList.remove('dn');}
+document.addEventListener('click',function(e){var sm=document.getElementById('smenu'),btn=document.getElementById('startbtn');if(sm&&btn&&!sm.contains(e.target)&&!btn.contains(e.target))closeSM();});
+function startClock(){function u(){var n=new Date(),el=document.getElementById('clock');if(el)el.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}u();setInterval(u,10000);}
+function notify(msg){var el=document.createElement('div');el.className='notif';el.textContent=msg;document.body.appendChild(el);setTimeout(function(){el.style.opacity='0';setTimeout(function(){el.remove();},400);},3500);}
+function doBSOD(){document.getElementById('bsod').style.display='flex';document.addEventListener('keydown',function h(){document.getElementById('bsod').style.display='none';doLogout();document.removeEventListener('keydown',h);});}
+
+window.onload=function(){checkSession();};
+</script>
+</body>
+</html>
